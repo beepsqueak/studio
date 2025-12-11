@@ -19,7 +19,6 @@ import { getRecipe } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogClose, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
@@ -33,12 +32,12 @@ export default function MealPlannerPage() {
 
   const [formState, formAction] = useActionState(getRecipe, null);
   const { toast } = useToast();
-  const [isAdvisorDialogOpen, setIsAdvisorDialogOpen] = React.useState(false);
+  const [isRecipeDialogOpen, setIsRecipeDialogOpen] = React.useState(false);
   const formRef = React.useRef<HTMLFormElement>(null);
 
   React.useEffect(() => {
     if (formState?.message === 'success' && formState?.recipe) {
-      setIsAdvisorDialogOpen(true);
+      setIsRecipeDialogOpen(true);
       formRef.current?.reset();
     } else if (formState?.message && formState.message !== 'success') {
       toast({
@@ -142,7 +141,7 @@ export default function MealPlannerPage() {
         </Card>
       </div>
 
-      <Dialog open={isAdvisorDialogOpen} onOpenChange={setIsAdvisorDialogOpen}>
+      <Dialog open={isRecipeDialogOpen} onOpenChange={setIsRecipeDialogOpen}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-2xl font-headline">

@@ -1,79 +1,15 @@
 'use server';
 
 import {
-  adjustMealRecommendations,
-  AdjustMealRecommendationsInput,
-  AdjustMealRecommendationsOutput,
-} from '@/ai/flows/adjust-meal-recommendations';
+  generateInitialMealPlan,
+  GenerateInitialMealPlanInput,
+  GenerateInitialMealPlanOutput,
+} from '@/ai/flows/generate-initial-meal-plan';
 import { generateRecipe, GenerateRecipeInput, GenerateRecipeOutput } from '@/ai/flows/generate-recipe';
 import { generateMealPhoto } from '@/ai/flows/generate-meal-photo';
 import { users } from '@/lib/data';
 import { z } from 'zod';
 
-const recommendationFormSchema = z.object({
-  loggedFoodIntake: z.string(),
-  mood: z.string().optional(),
-  progressTowardsGoals: z.string().optional(),
-  overallCondition: z.string().optional(),
-});
-
-export type MealRecommendationWithImage = AdjustMealRecommendationsOutput['recommendations'][0] & {
-  imageUrl: string;
-};
-
-export type RecommendationFormState = {
-  message: string;
-  recommendations?: MealRecommendationWithImage[];
-  fields?: Record<string, string>;
-  issues?: string[];
-} | null;
-
-export async function getAdjustedMealRecommendations(
-  prevState: RecommendationFormState,
-  data: FormData
-): Promise<RecommendationFormState> {
-  const formData = Object.fromEntries(data);
-  const parsed = recommendationFormSchema.safeParse(formData);
-
-  if (!parsed.success) {
-    return {
-      message: 'Invalid form data.',
-      issues: parsed.error.issues.map((issue) => issue.message),
-    };
-  }
-
-  try {
-    const input: AdjustMealRecommendationsInput = {
-      loggedFoodIntake: parsed.data.loggedFoodIntake || 'Not specified',
-      mood: parsed.data.mood || 'Not specified',
-      progressTowardsGoals: parsed.data.progressTowardsGoals || 'Not specified',
-      overallCondition: parsed.data.overallCondition || 'Not specified',
-      age: 25, 
-    };
-
-    const result = await adjustMealRecommendations(input);
-    
-    const recommendationsWithImages = await Promise.all(
-        result.recommendations.map(async (rec) => {
-            const photoResult = await generateMealPhoto({ mealName: rec.mealName });
-            return {
-                ...rec,
-                imageUrl: photoResult.photoDataUri,
-            };
-        })
-    );
-
-    return {
-      message: 'success',
-      recommendations: recommendationsWithImages,
-    };
-  } catch (error) {
-    console.error(error);
-    return {
-      message: 'Failed to get recommendations. Please try again later.',
-    };
-  }
-}
 
 // New action for recipe generation
 const recipeFormSchema = z.object({
@@ -119,6 +55,53 @@ export async function getRecipe(
     console.error(error);
     return {
       message: 'Failed to generate recipe. Please try again later.',
+    };
+  }
+}
+
+// New action for meal plan generation
+const mealPlanFormSchema = z.object({
+  dietaryPreferences: z.string().min(1, 'Please specify your dietary preferences.'),
+  goals: z.string().min(1, 'Please specify your goals.'),
+  allergies: z.string().optional(),
+});
+
+export type MealPlanState = {
+  message: string;
+  mealPlan?: GenerateInitialMealPlanOutput;
+  issues?: string[];
+} | null;
+
+export async function getMealPlan(
+  prevState: MealPlanState,
+  data: FormData
+): Promise<MealPlanState> {
+  const formData = Object.fromEntries(data);
+  const parsed = mealPlanFormSchema.safeParse(formData);
+
+  if (!parsed.success) {
+    return {
+      message: 'Invalid form data.',
+      issues: parsed.error.issues.map((issue) => issue.message),
+    };
+  }
+
+  try {
+    const mealPlanResult = await generateInitialMealPlan({
+      dietaryPreferences: parsed.data.dietaryPreferences,
+      goals: parsed.data.goals,
+      allergies: parsed.data.allergies,
+      dailyCalories: 2000, // Example value
+    });
+
+    return {
+      message: 'success',
+      mealPlan: mealPlanResult,
+    };
+  } catch (error) {
+    console.error(error);
+    return {
+      message: 'Failed to generate meal plan. Please try again later.',
     };
   }
 }
