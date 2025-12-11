@@ -5,59 +5,8 @@ import {
   GenerateInitialMealPlanInput,
   GenerateInitialMealPlanOutput,
 } from '@/ai/flows/generate-initial-meal-plan';
-import { generateRecipe, GenerateRecipeInput, GenerateRecipeOutput } from '@/ai/flows/generate-recipe';
-import { generateMealPhoto } from '@/ai/flows/generate-meal-photo';
 import { users } from '@/lib/data';
 import { z } from 'zod';
-
-
-// New action for recipe generation
-const recipeFormSchema = z.object({
-  query: z.string().min(1, 'Please enter an ingredient or dish name.'),
-});
-
-export type RecipeWithImage = GenerateRecipeOutput & {
-  imageUrl: string;
-};
-
-export type RecipeFormState = {
-  message: string;
-  recipe?: RecipeWithImage;
-  issues?: string[];
-} | null;
-
-export async function getRecipe(
-  prevState: RecipeFormState,
-  data: FormData
-): Promise<RecipeFormState> {
-  const formData = Object.fromEntries(data);
-  const parsed = recipeFormSchema.safeParse(formData);
-
-  if (!parsed.success) {
-    return {
-      message: 'Invalid form data.',
-      issues: parsed.error.issues.map((issue) => issue.message),
-    };
-  }
-
-  try {
-    const recipeResult = await generateRecipe({ query: parsed.data.query });
-    const photoResult = await generateMealPhoto({ mealName: recipeResult.mealName });
-
-    return {
-      message: 'success',
-      recipe: {
-        ...recipeResult,
-        imageUrl: photoResult.photoDataUri,
-      },
-    };
-  } catch (error) {
-    console.error(error);
-    return {
-      message: 'Failed to generate recipe. Please try again later.',
-    };
-  }
-}
 
 // New action for meal plan generation
 const mealPlanFormSchema = z.object({

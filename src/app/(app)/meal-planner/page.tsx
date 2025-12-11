@@ -3,7 +3,6 @@
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import * as React from 'react';
-import Image from 'next/image';
 import { initialFoodLog } from '@/lib/data';
 import type { FoodLogItem, Meal } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -15,13 +14,12 @@ import { PlusCircle, Bot, Send, BrainCircuit, Loader2, Sparkles, NotebookText } 
 
 import { z } from 'zod';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { getRecipe, getMealPlan } from '@/app/actions';
+import { getMealPlan } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogClose, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 
 const totalCaloriesGoal = 2000;
 
@@ -31,28 +29,12 @@ export default function MealPlannerPage() {
 
   const meals: Meal[] = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
 
-  const [recipeState, recipeAction] = useActionState(getRecipe, null);
   const [mealPlanState, mealPlanAction] = useActionState(getMealPlan, null);
   const { toast } = useToast();
   
-  const [isRecipeDialogOpen, setIsRecipeDialogOpen] = React.useState(false);
   const [isMealPlanDialogOpen, setIsMealPlanDialogOpen] = React.useState(false);
   
-  const recipeFormRef = React.useRef<HTMLFormElement>(null);
   const mealPlanFormRef = React.useRef<HTMLFormElement>(null);
-
-  React.useEffect(() => {
-    if (recipeState?.message === 'success' && recipeState?.recipe) {
-      setIsRecipeDialogOpen(true);
-      recipeFormRef.current?.reset();
-    } else if (recipeState?.message && recipeState.message !== 'success') {
-      toast({
-        variant: 'destructive',
-        title: 'Recipe Error',
-        description: recipeState.message,
-      });
-    }
-  }, [recipeState, toast]);
 
   React.useEffect(() => {
     if (mealPlanState?.message === 'success' && mealPlanState?.mealPlan) {
@@ -75,26 +57,7 @@ export default function MealPlannerPage() {
   return (
     <>
       <div className="flex flex-col gap-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <Card>
-            <CardHeader>
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-6 w-6 text-accent" />
-                <CardTitle>AI Recipe Generator</CardTitle>
-              </div>
-              <CardDescription>Enter an ingredient or dish name to get a custom recipe.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form ref={recipeFormRef} action={recipeAction} className="flex items-end gap-2">
-                <div className="flex-grow space-y-2">
-                  <Label htmlFor="query">Ingredient or Dish</Label>
-                  <Input id="query" name="query" placeholder="e.g., 'Chicken and broccoli' or 'Lasagna'" />
-                </div>
-                <SubmitButton icon={<Send />} text="Generate" />
-              </form>
-            </CardContent>
-          </Card>
-          <Card>
+        <Card>
             <CardHeader>
               <div className="flex items-center gap-2">
                 <NotebookText className="h-6 w-6 text-accent" />
@@ -122,7 +85,6 @@ export default function MealPlannerPage() {
               </form>
             </CardContent>
           </Card>
-        </div>
 
         <Card>
           <CardHeader>
@@ -189,40 +151,6 @@ export default function MealPlannerPage() {
           </CardFooter>
         </Card>
       </div>
-
-      <Dialog open={isRecipeDialogOpen} onOpenChange={setIsRecipeDialogOpen}>
-        <DialogContent className="max-w-3xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-2xl font-headline">
-              <BrainCircuit className="h-6 w-6 text-primary" />
-              Your Generated Recipe
-            </DialogTitle>
-             <DialogDescription>
-              Here is a personalized recipe from your AI assistant.
-            </DialogDescription>
-          </DialogHeader>
-          {recipeState?.recipe && (
-            <ScrollArea className="max-h-[70vh] pr-6">
-                <div className="space-y-4">
-                    <h3 className="text-lg font-semibold">{recipeState.recipe.mealName}</h3>
-                    <div className="relative w-full aspect-video rounded-md overflow-hidden">
-                    <Image src={recipeState.recipe.imageUrl} alt={recipeState.recipe.mealName} fill objectFit="cover" />
-                    </div>
-                    <p className="text-sm text-muted-foreground">{recipeState.recipe.description}</p>
-                    <div className="prose prose-sm max-w-none text-foreground prose-p:leading-relaxed">
-                    <h4 className="font-bold">Recipe:</h4>
-                    <div dangerouslySetInnerHTML={{ __html: recipeState.recipe.recipe }} />
-                    </div>
-                </div>
-            </ScrollArea>
-          )}
-          <DialogClose asChild>
-            <Button type="button" variant="outline" className="mt-4">
-              Close
-            </Button>
-          </DialogClose>
-        </DialogContent>
-      </Dialog>
 
       <Dialog open={isMealPlanDialogOpen} onOpenChange={setIsMealPlanDialogOpen}>
         <DialogContent className="max-w-3xl">
