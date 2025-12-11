@@ -44,6 +44,7 @@ export default function MealPlannerPage() {
   const [formState, formAction] = useActionState(getAdjustedMealRecommendations, null);
   const { toast } = useToast();
   const [isAdvisorDialogOpen, setIsAdvisorDialogOpen] = React.useState(false);
+  const formRef = React.useRef<HTMLFormElement>(null);
 
   const advisorForm = useForm<AdvisorFormSchemaType>({
     resolver: zodResolver(advisorFormSchema),
@@ -58,6 +59,7 @@ export default function MealPlannerPage() {
     if (formState?.message === 'success' && formState?.recommendations) {
       setIsAdvisorDialogOpen(true);
       advisorForm.reset();
+      formRef.current?.reset();
     } else if (formState?.message && formState.message !== 'success') {
       toast({
         variant: 'destructive',
@@ -66,18 +68,6 @@ export default function MealPlannerPage() {
       });
     }
   }, [formState, toast, advisorForm]);
-
-  const handleAdvisorSubmit = (values: AdvisorFormSchemaType) => {
-    const formData = new FormData();
-    const loggedFoodIntake = foodLog.map((f) => f.name).join(', ');
-    
-    formData.append('loggedFoodIntake', loggedFoodIntake);
-    formData.append('mood', values.mood);
-    formData.append('progressTowardsGoals', values.progressTowardsGoals);
-    formData.append('overallCondition', values.overallCondition);
-    
-    formAction(formData);
-  };
   
   const handleAddFood = (newItem: Omit<FoodLogItem, 'id'>) => {
     setFoodLog(prevLog => [...prevLog, { ...newItem, id: Date.now() }]);
@@ -98,9 +88,11 @@ export default function MealPlannerPage() {
           <CardContent>
             <Form {...advisorForm}>
               <form
-                onSubmit={advisorForm.handleSubmit(handleAdvisorSubmit)}
+                ref={formRef}
+                action={formAction}
                 className="space-y-4"
               >
+                <input type="hidden" name="loggedFoodIntake" value={foodLog.map((f) => f.name).join(', ')} />
                 <div className="grid gap-4 md:grid-cols-3">
                   <FormField
                     control={advisorForm.control}
@@ -185,7 +177,7 @@ export default function MealPlannerPage() {
             <CardDescription>What you&apos;ve nourished your body with today.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Tabs defaultValue="Breakfast" key="food-log-tabs">
+            <Tabs defaultValue="Breakfast" className="w-full">
               <TabsList className="grid w-full grid-cols-4">
                 {meals.map((meal) => (
                   <TabsTrigger key={meal} value={meal}>
