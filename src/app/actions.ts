@@ -3,7 +3,10 @@
 import {
   adjustMealRecommendations,
   AdjustMealRecommendationsInput,
+  AdjustMealRecommendationsOutput,
 } from '@/ai/flows/adjust-meal-recommendations';
+import { generateMealPhoto } from '@/ai/flows/generate-meal-photo';
+import { users } from '@/lib/data';
 import { z } from 'zod';
 
 const formSchema = z.object({
@@ -13,9 +16,13 @@ const formSchema = z.object({
   overallCondition: z.string().min(1, 'Please describe your overall condition.'),
 });
 
+export type MealRecommendationWithImage = AdjustMealRecommendationsOutput['recommendations'][0] & {
+  imageUrl: string;
+};
+
 export type FormState = {
   message: string;
-  recommendation?: string;
+  recommendations?: MealRecommendationWithImage[];
   fields?: Record<string, string>;
   issues?: string[];
 } | null;
@@ -40,13 +47,32 @@ export async function getAdjustedMealRecommendations(
   }
 
   try {
-    const input: AdjustMealRecommendationsInput = parsed.data;
+    const input: AdjustMealRecommendationsInput = {
+      ...parsed.data,
+      // In a real app, age would come from the logged-in user's profile.
+      // For this demo, we'll use a hardcoded value.
+      age: 25, 
+    };
+
     const result = await adjustMealRecommendations(input);
+    
+    // Generate images for each recommendation in parallel
+    const recommendationsWithImages = await Promise.all(
+        result.recommendations.map(async (rec) => {
+            const photoResult = await generateMealPhoto({ mealName: rec.mealName });
+            return {
+                ...rec,
+                imageUrl: photoResult.photoDataUri,
+            };
+        })
+    );
+
     return {
       message: 'success',
-      recommendation: result.adjustedRecommendations,
+      recommendations: recommendationsWithImages,
     };
   } catch (error) {
+    console.error(error);
     return {
       message: 'Failed to get recommendations. Please try again later.',
       fields: parsed.data,
