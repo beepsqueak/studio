@@ -1,7 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
-import { useFormStatus } from 'react-dom';
+import { useFormState, useFormStatus } from 'react-dom';
 import * as React from 'react';
 import { initialFoodLog } from '@/lib/data';
 import type { FoodLogItem, Meal } from '@/lib/types';
@@ -30,7 +29,7 @@ export default function MealPlannerPage() {
 
   const meals: Meal[] = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
 
-  const [mealPlanState, mealPlanAction] = useActionState(getMealPlan, null);
+  const [mealPlanState, mealPlanAction] = useFormState(getMealPlan, null);
   const { toast } = useToast();
   
   const [isMealPlanDialogOpen, setIsMealPlanDialogOpen] = React.useState(false);
@@ -94,7 +93,7 @@ export default function MealPlannerPage() {
                   <Label htmlFor="allergies">Allergies or Dislikes</Label>
                   <Input id="allergies" name="allergies" placeholder="e.g., Peanuts, shellfish" />
                 </div>
-                <SubmitButton icon={<BrainCircuit />} text="Create Meal Plan" />
+                <SubmitButton icon={<BrainCircuit className="mr-2" />} text="Create Meal Plan" />
               </form>
             </CardContent>
           </Card>
@@ -112,8 +111,8 @@ export default function MealPlannerPage() {
                     <AccordionTrigger>Meal Plan #{index + 1}</AccordionTrigger>
                     <AccordionContent>
                       <div
-                        className="prose prose-sm max-w-none text-foreground prose-p:leading-relaxed"
-                        dangerouslySetInnerHTML={{ __html: plan.replace(/\n/g, '<br />') }}
+                        className="prose prose-sm max-w-none text-foreground prose-p:leading-relaxed whitespace-pre-wrap"
+                        dangerouslySetInnerHTML={{ __html: plan }}
                       />
                     </AccordionContent>
                   </AccordionItem>
@@ -202,8 +201,8 @@ export default function MealPlannerPage() {
           </DialogHeader>
           {mealPlanState?.mealPlan && (
             <ScrollArea className="max-h-[70vh] pr-6">
-              <div className="prose prose-sm max-w-none text-foreground prose-p:leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: mealPlanState.mealPlan.mealPlan.replace(/\n/g, '<br />') }} />
+              <div className="prose prose-sm max-w-none text-foreground prose-p:leading-relaxed whitespace-pre-wrap"
+                dangerouslySetInnerHTML={{ __html: mealPlanState.mealPlan.mealPlan }} />
             </ScrollArea>
           )}
           <DialogFooter>

@@ -31,7 +31,7 @@ const GenerateInitialMealPlanInputSchema = z.object({
 export type GenerateInitialMealPlanInput = z.infer<typeof GenerateInitialMealPlanInputSchema>;
 
 const GenerateInitialMealPlanOutputSchema = z.object({
-  mealPlan: z.string().describe('A personalized sample meal plan.'),
+  mealPlan: z.string().describe('A personalized sample meal plan, formatted as markdown.'),
 });
 
 export type GenerateInitialMealPlanOutput = z.infer<typeof GenerateInitialMealPlanOutputSchema>;
@@ -45,11 +45,16 @@ const prompt = ai.definePrompt({
   input: {schema: GenerateInitialMealPlanInputSchema},
   output: {schema: GenerateInitialMealPlanOutputSchema},
   prompt: `You are a personal nutritionist. Please create a personalized sample meal plan based on the user's dietary preferences, goals, allergies, and daily calorie intake.
+Please provide the output in Markdown format.
 
 Dietary Preferences: {{{dietaryPreferences}}}
 Goals: {{{goals}}}
+{{#if allergies}}
 Allergies: {{{allergies}}}
+{{/if}}
+{{#if dailyCalories}}
 Daily Calorie Intake: {{{dailyCalories}}}
+{{/if}}
 
 Meal Plan:`,
 });
