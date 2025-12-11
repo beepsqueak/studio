@@ -2,14 +2,21 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { journalEntries } from '@/lib/data';
 import type { JournalEntry } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlusCircle, Smile, Frown, Meh, Laugh, Annoyed } from 'lucide-react';
 import { format } from 'date-fns';
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { useJournal } from '@/context/journal-context';
+
+// These components are needed for the tooltips on the mood icons
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const moodIcons = {
   Happy: { icon: Laugh, color: 'bg-green-500' },
@@ -20,7 +27,7 @@ const moodIcons = {
 };
 
 export default function JournalPage() {
-  const [entries, setEntries] = React.useState<JournalEntry[]>(journalEntries);
+  const { entries } = useJournal();
 
   return (
     <div className="space-y-8">
@@ -80,11 +87,3 @@ export default function JournalPage() {
     </div>
   );
 }
-
-// These components are needed for the tooltips on the mood icons
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
