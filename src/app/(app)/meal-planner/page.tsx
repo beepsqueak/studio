@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useFormStatus } from 'react-dom';
 import * as React from 'react';
 import { initialFoodLog } from '@/lib/data';
 import type { FoodLogItem, Meal } from '@/lib/types';
@@ -29,7 +29,7 @@ export default function MealPlannerPage() {
 
   const meals: Meal[] = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
 
-  const [mealPlanState, mealPlanAction] = useFormState(getMealPlan, null);
+  const [mealPlanState, mealPlanAction] = useActionState(getMealPlan, null);
   const { toast } = useToast();
   
   const [isMealPlanDialogOpen, setIsMealPlanDialogOpen] = React.useState(false);
