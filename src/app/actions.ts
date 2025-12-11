@@ -10,10 +10,10 @@ import { users } from '@/lib/data';
 import { z } from 'zod';
 
 const formSchema = z.object({
-  loggedFoodIntake: z.string().min(1, 'Please log some food intake.'),
-  mood: z.string().min(1, 'Please select your current mood.'),
-  progressTowardsGoals: z.string().min(1, 'Please describe your progress.'),
-  overallCondition: z.string().min(1, 'Please describe your overall condition.'),
+  loggedFoodIntake: z.string().optional(),
+  mood: z.string().optional(),
+  progressTowardsGoals: z.string().optional(),
+  overallCondition: z.string().optional(),
 });
 
 export type MealRecommendationWithImage = AdjustMealRecommendationsOutput['recommendations'][0] & {
@@ -48,7 +48,10 @@ export async function getAdjustedMealRecommendations(
 
   try {
     const input: AdjustMealRecommendationsInput = {
-      ...parsed.data,
+      loggedFoodIntake: parsed.data.loggedFoodIntake || 'Not specified',
+      mood: parsed.data.mood || 'Not specified',
+      progressTowardsGoals: parsed.data.progressTowardsGoals || 'Not specified',
+      overallCondition: parsed.data.overallCondition || 'Not specified',
       // In a real app, age would come from the logged-in user's profile.
       // For this demo, we'll use a hardcoded value.
       age: 25, 
