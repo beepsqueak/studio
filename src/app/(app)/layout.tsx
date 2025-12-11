@@ -11,6 +11,7 @@ import {
   LogOut,
   CircleUserRound,
   PanelLeft,
+  BookUser,
 } from 'lucide-react';
 import type { NavItem } from '@/lib/types';
 import {
@@ -33,6 +34,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 const navItems: NavItem[] = [
   { href: '/dashboard', title: 'Dashboard', icon: LayoutDashboard },
   { href: '/meal-planner', title: 'Meal Planner', icon: NotebookPen },
+  { href: '/journal', title: 'Journal', icon: BookUser },
   { href: '/messages', title: 'Messages', icon: MessagesSquare },
   { href: '/resources', title: 'Resources', icon: BookOpen },
 ];
@@ -54,7 +56,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <Link href={item.href} legacyBehavior passHref>
                   <SidebarMenuButton
                     asChild
-                    isActive={pathname === item.href}
+                    isActive={pathname.startsWith(item.href)}
                     tooltip={{
                       children: item.title,
                       className: 'bg-sidebar-accent text-sidebar-accent-foreground',

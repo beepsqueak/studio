@@ -1,4 +1,4 @@
-import type { User, Chat, Article, FoodLogItem, MoodLogItem } from "./types";
+import type { User, Chat, Article, FoodLogItem, MoodLogItem, JournalEntry } from "./types";
 
 export const users: { [key: string]: User } = {
   patient: {
@@ -127,4 +127,28 @@ export const moodLog: MoodLogItem[] = [
   { date: "2024-07-26", mood: "Anxious", rating: 2 },
   { date: "2024-07-27", mood: "Okay", rating: 3 },
   { date: "2024-07-28", mood: "Calm", rating: 4 },
+];
+
+export const journalEntries: JournalEntry[] = [
+  {
+    id: "entry_1",
+    title: "A Good Day",
+    content: "Today felt like a small victory. I ate my meals without too much anxiety and even enjoyed a walk outside. I'm trying to focus on these positive moments.",
+    date: "2024-07-28",
+    mood: "Happy",
+  },
+  {
+    id: "entry_2",
+    title: "Struggled with lunch",
+    content: "Lunch was tough today. The negative thoughts were loud. I used one of the breathing exercises Dr. Carter taught me, and it helped a little. It's frustrating, but I didn't give up.",
+    date: "2024-07-26",
+    mood: "Anxious",
+  },
+  {
+    id: "entry_3",
+    title: "Feeling Hopeful",
+    content: "Talked with Dr. Reed today and she was really encouraging. We adjusted my meal plan slightly. Feeling hopeful about the coming week and my ability to stick with it.",
+    date: "2024-07-24",
+    mood: "Calm",
+  },
 ];

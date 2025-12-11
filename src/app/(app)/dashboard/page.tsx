@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from 'recharts';
@@ -88,9 +89,15 @@ export default function DashboardPage() {
             <CardDescription>Your next steps.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-             <Button>Log a Meal</Button>
-             <Button variant="outline">Write in Journal</Button>
-             <Button variant="outline">Contact Support</Button>
+             <Link href="/meal-planner">
+                <Button className="w-full">Log a Meal</Button>
+             </Link>
+             <Link href="/journal">
+                <Button variant="outline" className="w-full">Write in Journal</Button>
+             </Link>
+             <Link href="/messages">
+              <Button variant="outline" className="w-full">Contact Support</Button>
+             </Link>
           </CardContent>
         </Card>
       </div>

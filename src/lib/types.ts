@@ -51,3 +51,11 @@ export type MoodLogItem = {
   mood: "Happy" | "Calm" | "Okay" | "Anxious" | "Sad";
   rating: number;
 };
+
+export type JournalEntry = {
+  id: string;
+  title: string;
+  content: string;
+  date: string;
+  mood: "Happy" | "Calm" | "Okay" | "Anxious" | "Sad";
+};
