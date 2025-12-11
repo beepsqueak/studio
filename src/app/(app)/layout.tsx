@@ -12,8 +12,7 @@ import {
   CircleUserRound,
   PanelLeft,
   BookUser,
-  Sparkles,
-  LineChart,
+  Trophy,
 } from 'lucide-react';
 import type { NavItem } from '@/lib/types';
 import {
@@ -38,8 +37,7 @@ const navItems: NavItem[] = [
   { href: '/dashboard', title: 'Dashboard', icon: LayoutDashboard },
   { href: '/meal-planner', title: 'Meal Planner', icon: NotebookPen },
   { href: '/journal', title: 'Journal', icon: BookUser },
-  { href: '/thought-reframer', title: 'Thought Reframer', icon: Sparkles },
-  { href: '/progress-summary', title: 'Progress Summary', icon: LineChart },
+  { href: '/achievements', title: 'Achievements', icon: Trophy },
   { href: '/messages', title: 'Messages', icon: MessagesSquare },
   { href: '/resources', title: 'Resources', icon: BookOpen },
 ];

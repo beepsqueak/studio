@@ -59,3 +59,12 @@ export type JournalEntry = {
   date: string;
   mood: "Happy" | "Calm" | "Okay" | "Anxious" | "Sad";
 };
+
+export type Achievement = {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  achieved: boolean;
+  dateAchieved?: string;
+};

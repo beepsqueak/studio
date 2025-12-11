@@ -1,4 +1,4 @@
-import type { User, Chat, Article, FoodLogItem, MoodLogItem, JournalEntry } from "./types";
+import type { User, Chat, Article, FoodLogItem, MoodLogItem, JournalEntry, Achievement } from "./types";
 
 export const users: { [key: string]: User } = {
   patient: {
@@ -151,4 +151,52 @@ export const journalEntries: JournalEntry[] = [
     date: "2024-07-24",
     mood: "Calm",
   },
+];
+
+export const achievements: Achievement[] = [
+    {
+      id: "ach_1",
+      title: "First Step",
+      description: "Completed your first journal entry.",
+      icon: "Star",
+      achieved: true,
+      dateAchieved: "2024-07-24",
+    },
+    {
+      id: "ach_2",
+      title: "Consistent Journaling",
+      description: "Wrote in your journal for 3 days in a row.",
+      icon: "Award",
+      achieved: true,
+      dateAchieved: "2024-07-26",
+    },
+    {
+      id: "ach_3",
+      title: "Mindful Master",
+      description: "Logged your mood every day for a week.",
+      icon: "Trophy",
+      achieved: true,
+      dateAchieved: "2024-07-28",
+    },
+    {
+      id: "ach_4",
+      title: "Meal Plan Pro",
+      description: "Followed your meal plan for a full week.",
+      icon: "Award",
+      achieved: false,
+    },
+    {
+      id: "ach_5",
+      title: "Resource Explorer",
+      description: "Read 3 articles from the resource library.",
+      icon: "Star",
+      achieved: false,
+    },
+    {
+        id: "ach_6",
+        title: "Creative Chef",
+        description: "Generated your first AI meal plan.",
+        icon: "Sparkles",
+        achieved: false,
+    }
 ];
