@@ -24,11 +24,12 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 const totalCaloriesGoal = 2000;
 
 const formSchema = z.object({
-  loggedFoodIntake: z.string().min(1, 'Please log some food intake.'),
   mood: z.string().min(1, 'Please select your current mood.'),
   progressTowardsGoals: z.string().min(1, 'Please describe your progress.'),
   overallCondition: z.string().min(1, 'Please describe your overall condition.'),
 });
+
+type FormSchemaType = z.infer<typeof formSchema>;
 
 export default function MealPlannerPage() {
   const [foodLog] = React.useState<FoodLogItem[]>(initialFoodLog);
@@ -39,10 +40,9 @@ export default function MealPlannerPage() {
   const [formState, formAction] = useActionState(getAdjustedMealRecommendations, null);
   const { toast } = useToast();
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<FormSchemaType>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      loggedFoodIntake: foodLog.map(f => f.name).join(', '),
       mood: '',
       progressTowardsGoals: '',
       overallCondition: '',
@@ -63,6 +63,13 @@ export default function MealPlannerPage() {
         });
     }
   }, [formState, toast]);
+  
+  const handleFormAction = (data: FormData) => {
+    const loggedFoodIntake = foodLog.map(f => f.name).join(', ');
+    data.append('loggedFoodIntake', loggedFoodIntake);
+    formAction(data);
+  };
+
 
   return (
     <div className="grid gap-8 lg:grid-cols-3">
@@ -142,7 +149,7 @@ export default function MealPlannerPage() {
           </CardHeader>
           <CardContent>
             <Form {...form}>
-              <form action={formAction} className="space-y-4">
+              <form action={handleFormAction} className="space-y-4">
                  <FormField
                   control={form.control}
                   name="mood"
@@ -195,8 +202,6 @@ export default function MealPlannerPage() {
                     </FormItem>
                   )}
                 />
-
-                <input type="hidden" {...form.register('loggedFoodIntake')} />
                 
                 <SubmitButton />
               </form>
