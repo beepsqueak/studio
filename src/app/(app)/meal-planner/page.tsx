@@ -14,7 +14,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PlusCircle, Bot, Send, BrainCircuit, Loader2 } from 'lucide-react';
 
 import { z } from 'zod';
-import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { getAdjustedMealRecommendations } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
@@ -49,7 +48,7 @@ export default function MealPlannerPage() {
       });
     }
   }, [formState, toast]);
-  
+
   const handleAddFood = (newItem: Omit<FoodLogItem, 'id'>) => {
     setFoodLog(prevLog => [...prevLog, { ...newItem, id: Date.now() }]);
   };
@@ -67,41 +66,59 @@ export default function MealPlannerPage() {
             <CardDescription>Get personalized meal recommendations from your AI assistant.</CardDescription>
           </CardHeader>
           <CardContent>
-              <form
-                ref={formRef}
-                action={formAction}
-                className="space-y-4"
-              >
-                <input type="hidden" name="loggedFoodIntake" value={foodLog.map((f) => f.name).join(', ')} />
-                <div className="grid gap-4 md:grid-cols-3">
-                  <div className="space-y-2">
-                    <Label htmlFor="mood">Current Mood</Label>
-                    <Select name="mood">
-                      <SelectTrigger id="mood">
-                        <SelectValue placeholder="How are you feeling?" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="happy">Happy</SelectItem>
-                        <SelectItem value="calm">Calm</SelectItem>
-                        <SelectItem value="okay">Okay</SelectItem>
-                        <SelectItem value="anxious">Anxious</SelectItem>
-                        <SelectItem value="sad">Sad</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="progressTowardsGoals">Progress Towards Goals</Label>
-                    <Textarea id="progressTowardsGoals" name="progressTowardsGoals" placeholder="e.g., I was able to eat without feeling guilty today." />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="overallCondition">Overall Condition</Label>
-                    <Textarea id="overallCondition" name="overallCondition" placeholder="e.g., Feeling a bit tired, but hopeful." />
-                  </div>
+            <form ref={formRef} action={formAction} className="space-y-4">
+              <input type="hidden" name="loggedFoodIntake" value={JSON.stringify(foodLog)} />
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="space-y-2">
+                  <Label htmlFor="mood">Current Mood</Label>
+                  <Select name="mood">
+                    <SelectTrigger id="mood">
+                      <SelectValue placeholder="How are you feeling?" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="happy">Happy</SelectItem>
+                      <SelectItem value="calm">Calm</SelectItem>
+                      <SelectItem value="okay">Okay</SelectItem>
+                      <SelectItem value="anxious">Anxious</SelectItem>
+                      <SelectItem value="sad">Sad</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
-                <SubmitButton />
-              </form>
+
+                <div className="space-y-2">
+                  <Label htmlFor="progressTowardsGoals">Progress Towards Goals</Label>
+                  <Select name="progressTowardsGoals">
+                    <SelectTrigger id="progressTowardsGoals">
+                      <SelectValue placeholder="How's your progress?" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Making great progress">Making great progress</SelectItem>
+                      <SelectItem value="Making some progress">Making some progress</SelectItem>
+                      <SelectItem value="Sticking to the plan">Sticking to the plan</SelectItem>
+                      <SelectItem value="Finding it challenging">Finding it challenging</SelectItem>
+                      <SelectItem value="Struggled a bit">Struggled a bit</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="overallCondition">Overall Condition</Label>
+                   <Select name="overallCondition">
+                    <SelectTrigger id="overallCondition">
+                      <SelectValue placeholder="How are you overall?" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Feeling energetic and positive">Feeling energetic and positive</SelectItem>
+                      <SelectItem value="Feeling good">Feeling good</SelectItem>
+                      <SelectItem value="A bit tired, but hopeful">A bit tired, but hopeful</SelectItem>
+                      <SelectItem value="Feeling stressed or overwhelmed">Feeling stressed or overwhelmed</SelectItem>
+                       <SelectItem value="Feeling unwell">Feeling unwell</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <SubmitButton />
+            </form>
           </CardContent>
         </Card>
 
@@ -129,7 +146,7 @@ export default function MealPlannerPage() {
             <CardDescription>What you&apos;ve nourished your body with today.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Tabs defaultValue="Breakfast" className="w-full">
+            <Tabs defaultValue="Breakfast" className="w-full" key={foodLog.length}>
               <TabsList className="grid w-full grid-cols-4">
                 {meals.map((meal) => (
                   <TabsTrigger key={meal} value={meal}>
@@ -163,9 +180,9 @@ export default function MealPlannerPage() {
           </CardContent>
           <CardFooter>
             <AddFoodDialog meals={meals} onAddFood={handleAddFood}>
-                <Button variant="outline" className="w-full">
+              <Button variant="outline" className="w-full">
                 <PlusCircle className="mr-2 h-4 w-4" /> Add Food Item
-                </Button>
+              </Button>
             </AddFoodDialog>
           </CardFooter>
         </Card>
@@ -243,87 +260,87 @@ const addFoodFormSchema = z.object({
 type AddFoodFormSchemaType = z.infer<typeof addFoodFormSchema>;
 
 type AddFoodDialogProps = {
-    children: React.ReactNode;
-    meals: readonly Meal[];
-    onAddFood: (newItem: Omit<FoodLogItem, 'id'>) => void;
+  children: React.ReactNode;
+  meals: readonly Meal[];
+  onAddFood: (newItem: Omit<FoodLogItem, 'id'>) => void;
 };
 
 function AddFoodDialog({ children, meals, onAddFood }: AddFoodDialogProps) {
-    const [isOpen, setIsOpen] = React.useState(false);
-    const [formValues, setFormValues] = React.useState<AddFoodFormSchemaType>({
-      name: '',
-      calories: 0,
-      meal: '',
-    });
-    const [errors, setErrors] = React.useState<Partial<Record<keyof AddFoodFormSchemaType, string>>>({});
-  
-    const handleSubmit = (e: React.FormEvent) => {
-      e.preventDefault();
-      const result = addFoodFormSchema.safeParse(formValues);
-      if (result.success) {
-        onAddFood(result.data as Omit<FoodLogItem, 'id'>);
-        setFormValues({ name: '', calories: 0, meal: '' });
-        setErrors({});
-        setIsOpen(false);
-      } else {
-        const newErrors: Partial<Record<keyof AddFoodFormSchemaType, string>> = {};
-        for (const issue of result.error.issues) {
-          newErrors[issue.path[0] as keyof AddFoodFormSchemaType] = issue.message;
-        }
-        setErrors(newErrors);
-      }
-    };
-  
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const { name, value } = e.target;
-      setFormValues(prev => ({ ...prev, [name]: name === 'calories' ? Number(value) : value }));
-    };
-  
-    const handleSelectChange = (value: string) => {
-      setFormValues(prev => ({ ...prev, meal: value }));
-    };
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [formValues, setFormValues] = React.useState<AddFoodFormSchemaType>({
+    name: '',
+    calories: 0,
+    meal: '',
+  });
+  const [errors, setErrors] = React.useState<Partial<Record<keyof AddFoodFormSchemaType, string>>>({});
 
-    return (
-        <Dialog open={isOpen} onOpenChange={setIsOpen}>
-            <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Add a New Food Item</DialogTitle>
-                    <DialogDescription>Log what you ate to keep track of your nutrition.</DialogDescription>
-                </DialogHeader>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="name">Food Name</Label>
-                        <Input id="name" name="name" placeholder="e.g., Apple slices with peanut butter" value={formValues.name} onChange={handleChange} />
-                        {errors.name && <p className="text-sm font-medium text-destructive">{errors.name}</p>}
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="calories">Calories (kcal)</Label>
-                        <Input id="calories" name="calories" type="number" placeholder="e.g., 250" value={formValues.calories} onChange={handleChange} />
-                        {errors.calories && <p className="text-sm font-medium text-destructive">{errors.calories}</p>}
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="meal">Meal</Label>
-                        <Select onValueChange={handleSelectChange} value={formValues.meal}>
-                            <SelectTrigger id="meal">
-                                <SelectValue placeholder="Select a meal" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {meals.map(meal => (
-                                    <SelectItem key={meal} value={meal}>{meal}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                         {errors.meal && <p className="text-sm font-medium text-destructive">{errors.meal}</p>}
-                    </div>
-                    <DialogFooter>
-                        <DialogClose asChild>
-                            <Button type="button" variant="outline">Cancel</Button>
-                        </DialogClose>
-                        <Button type="submit">Save Food</Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
-    );
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const result = addFoodFormSchema.safeParse(formValues);
+    if (result.success) {
+      onAddFood(result.data as Omit<FoodLogItem, 'id'>);
+      setFormValues({ name: '', calories: 0, meal: '' });
+      setErrors({});
+      setIsOpen(false);
+    } else {
+      const newErrors: Partial<Record<keyof AddFoodFormSchemaType, string>> = {};
+      for (const issue of result.error.issues) {
+        newErrors[issue.path[0] as keyof AddFoodFormSchemaType] = issue.message;
+      }
+      setErrors(newErrors);
+    }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormValues(prev => ({ ...prev, [name]: name === 'calories' ? Number(value) : value }));
+  };
+
+  const handleSelectChange = (value: string) => {
+    setFormValues(prev => ({ ...prev, meal: value }));
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Add a New Food Item</DialogTitle>
+          <DialogDescription>Log what you ate to keep track of your nutrition.</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="name">Food Name</Label>
+            <Input id="name" name="name" placeholder="e.g., Apple slices with peanut butter" value={formValues.name} onChange={handleChange} />
+            {errors.name && <p className="text-sm font-medium text-destructive">{errors.name}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="calories">Calories (kcal)</Label>
+            <Input id="calories" name="calories" type="number" placeholder="e.g., 250" value={formValues.calories} onChange={handleChange} />
+            {errors.calories && <p className="text-sm font-medium text-destructive">{errors.calories}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="meal">Meal</Label>
+            <Select onValueChange={handleSelectChange} value={formValues.meal}>
+              <SelectTrigger id="meal">
+                <SelectValue placeholder="Select a meal" />
+              </SelectTrigger>
+              <SelectContent>
+                {meals.map(meal => (
+                  <SelectItem key={meal} value={meal}>{meal}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {errors.meal && <p className="text-sm font-medium text-destructive">{errors.meal}</p>}
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button" variant="outline">Cancel</Button>
+            </DialogClose>
+            <Button type="submit">Save Food</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
 }
