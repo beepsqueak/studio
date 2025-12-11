@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import * as React from 'react';
 import { initialFoodLog } from '@/lib/data';
 import type { FoodLogItem } from '@/lib/types';
@@ -35,7 +36,7 @@ export default function MealPlannerPage() {
 
   const meals = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'] as const;
 
-  const [formState, formAction] = useFormState(getAdjustedMealRecommendations, null);
+  const [formState, formAction] = useActionState(getAdjustedMealRecommendations, null);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -234,34 +235,4 @@ function SubmitButton() {
             )}
         </Button>
     )
-}
-
-// Custom hook to get form status in client components
-function useFormStatus() {
-    const [pending, setPending] = React.useState(false);
-    const formRef = React.useRef<HTMLFormElement>(null);
-    const buttonRef = React.useRef<HTMLButtonElement>(null);
-
-    React.useEffect(() => {
-        const form = buttonRef.current?.closest('form');
-        if (form) {
-            const handleStart = () => setPending(true);
-            const handleFinish = () => setPending(false);
-
-            form.addEventListener('submit', () => {
-                // This is a bit of a hack to get the pending state working with useFormState in a client component
-                if (form.checkValidity()) {
-                    handleStart();
-                    // Assume the action takes some time
-                    setTimeout(handleFinish, 3000); 
-                }
-            });
-
-            // This doesn't directly listen for the end of the form action,
-            // as there's no native event for that.
-            // A more robust solution might involve a context provider.
-        }
-    }, []);
-
-    return { pending, ref: buttonRef };
 }
