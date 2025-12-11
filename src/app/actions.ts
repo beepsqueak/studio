@@ -85,12 +85,14 @@ export async function getMealPlan(
       issues: parsed.error.issues.map((issue) => issue.message),
     };
   }
+  
+  const allergies = parsed.data.allergies;
 
   try {
     const mealPlanResult = await generateInitialMealPlan({
       dietaryPreferences: parsed.data.dietaryPreferences,
       goals: parsed.data.goals,
-      allergies: parsed.data.allergies,
+      ...(allergies && { allergies }),
       dailyCalories: 2000, // Example value
     });
 

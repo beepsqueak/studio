@@ -11,16 +11,17 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { PlusCircle, Bot, Send, BrainCircuit, Loader2, Sparkles } from 'lucide-react';
+import { PlusCircle, Bot, Send, BrainCircuit, Loader2, Sparkles, NotebookText } from 'lucide-react';
 
 import { z } from 'zod';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { getRecipe } from '@/app/actions';
+import { getRecipe, getMealPlan } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogClose, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogClose, DialogTrigger } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 
 const totalCaloriesGoal = 2000;
 
@@ -30,23 +31,41 @@ export default function MealPlannerPage() {
 
   const meals: Meal[] = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
 
-  const [formState, formAction] = useActionState(getRecipe, null);
+  const [recipeState, recipeAction] = useActionState(getRecipe, null);
+  const [mealPlanState, mealPlanAction] = useActionState(getMealPlan, null);
   const { toast } = useToast();
+  
   const [isRecipeDialogOpen, setIsRecipeDialogOpen] = React.useState(false);
-  const formRef = React.useRef<HTMLFormElement>(null);
+  const [isMealPlanDialogOpen, setIsMealPlanDialogOpen] = React.useState(false);
+  
+  const recipeFormRef = React.useRef<HTMLFormElement>(null);
+  const mealPlanFormRef = React.useRef<HTMLFormElement>(null);
 
   React.useEffect(() => {
-    if (formState?.message === 'success' && formState?.recipe) {
+    if (recipeState?.message === 'success' && recipeState?.recipe) {
       setIsRecipeDialogOpen(true);
-      formRef.current?.reset();
-    } else if (formState?.message && formState.message !== 'success') {
+      recipeFormRef.current?.reset();
+    } else if (recipeState?.message && recipeState.message !== 'success') {
       toast({
         variant: 'destructive',
-        title: 'Error',
-        description: formState.message,
+        title: 'Recipe Error',
+        description: recipeState.message,
       });
     }
-  }, [formState, toast]);
+  }, [recipeState, toast]);
+
+  React.useEffect(() => {
+    if (mealPlanState?.message === 'success' && mealPlanState?.mealPlan) {
+      setIsMealPlanDialogOpen(true);
+      mealPlanFormRef.current?.reset();
+    } else if (mealPlanState?.message && mealPlanState.message !== 'success') {
+      toast({
+        variant: 'destructive',
+        title: 'Meal Plan Error',
+        description: mealPlanState.message,
+      });
+    }
+  }, [mealPlanState, toast]);
 
   const handleAddFood = (newItem: Omit<FoodLogItem, 'id'>) => {
     setFoodLog(prevLog => [...prevLog, { ...newItem, id: Date.now() }]);
@@ -56,24 +75,54 @@ export default function MealPlannerPage() {
   return (
     <>
       <div className="flex flex-col gap-8">
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-6 w-6 text-accent" />
-              <CardTitle>AI Recipe Generator</CardTitle>
-            </div>
-            <CardDescription>Enter an ingredient or dish name to get a custom recipe.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form ref={formRef} action={formAction} className="flex items-end gap-2">
-              <div className="flex-grow space-y-2">
-                <Label htmlFor="query">Ingredient or Dish</Label>
-                <Input id="query" name="query" placeholder="e.g., 'Chicken and broccoli' or 'Lasagna'" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-6 w-6 text-accent" />
+                <CardTitle>AI Recipe Generator</CardTitle>
               </div>
-              <SubmitButton />
-            </form>
-          </CardContent>
-        </Card>
+              <CardDescription>Enter an ingredient or dish name to get a custom recipe.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form ref={recipeFormRef} action={recipeAction} className="flex items-end gap-2">
+                <div className="flex-grow space-y-2">
+                  <Label htmlFor="query">Ingredient or Dish</Label>
+                  <Input id="query" name="query" placeholder="e.g., 'Chicken and broccoli' or 'Lasagna'" />
+                </div>
+                <SubmitButton icon={<Send />} text="Generate" />
+              </form>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <NotebookText className="h-6 w-6 text-accent" />
+                <CardTitle>AI Meal Plan Generator</CardTitle>
+              </div>
+              <CardDescription>Get a personalized meal plan for the week.</CardDescription>
+            </CardHeader>
+            <CardContent>
+               <form ref={mealPlanFormRef} action={mealPlanAction} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="dietaryPreferences">Dietary Preferences</Label>
+                    <Input id="dietaryPreferences" name="dietaryPreferences" placeholder="e.g., Vegetarian, Low-carb" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="goals">Health Goals</Label>
+                    <Input id="goals" name="goals" placeholder="e.g., Weight loss, Muscle gain" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="allergies">Allergies or Dislikes</Label>
+                  <Input id="allergies" name="allergies" placeholder="e.g., Peanuts, shellfish" />
+                </div>
+                <SubmitButton icon={<BrainCircuit />} text="Create Meal Plan" />
+              </form>
+            </CardContent>
+          </Card>
+        </div>
 
         <Card>
           <CardHeader>
@@ -152,19 +201,44 @@ export default function MealPlannerPage() {
               Here is a personalized recipe from your AI assistant.
             </DialogDescription>
           </DialogHeader>
-          {formState?.recipe && (
+          {recipeState?.recipe && (
             <ScrollArea className="max-h-[70vh] pr-6">
                 <div className="space-y-4">
-                    <h3 className="text-lg font-semibold">{formState.recipe.mealName}</h3>
+                    <h3 className="text-lg font-semibold">{recipeState.recipe.mealName}</h3>
                     <div className="relative w-full aspect-video rounded-md overflow-hidden">
-                    <Image src={formState.recipe.imageUrl} alt={formState.recipe.mealName} fill objectFit="cover" />
+                    <Image src={recipeState.recipe.imageUrl} alt={recipeState.recipe.mealName} fill objectFit="cover" />
                     </div>
-                    <p className="text-sm text-muted-foreground">{formState.recipe.description}</p>
+                    <p className="text-sm text-muted-foreground">{recipeState.recipe.description}</p>
                     <div className="prose prose-sm max-w-none text-foreground prose-p:leading-relaxed">
                     <h4 className="font-bold">Recipe:</h4>
-                    <div dangerouslySetInnerHTML={{ __html: formState.recipe.recipe }} />
+                    <div dangerouslySetInnerHTML={{ __html: recipeState.recipe.recipe }} />
                     </div>
                 </div>
+            </ScrollArea>
+          )}
+          <DialogClose asChild>
+            <Button type="button" variant="outline" className="mt-4">
+              Close
+            </Button>
+          </DialogClose>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isMealPlanDialogOpen} onOpenChange={setIsMealPlanDialogOpen}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-2xl font-headline">
+              <NotebookText className="h-6 w-6 text-primary" />
+              Your Personalized Meal Plan
+            </DialogTitle>
+             <DialogDescription>
+              Here is a sample meal plan generated by your AI assistant.
+            </DialogDescription>
+          </DialogHeader>
+          {mealPlanState?.mealPlan && (
+            <ScrollArea className="max-h-[70vh] pr-6">
+              <div className="prose prose-sm max-w-none text-foreground prose-p:leading-relaxed"
+                dangerouslySetInnerHTML={{ __html: mealPlanState.mealPlan.mealPlan.replace(/\n/g, '<br />') }} />
             </ScrollArea>
           )}
           <DialogClose asChild>
@@ -178,10 +252,10 @@ export default function MealPlannerPage() {
   );
 }
 
-function SubmitButton() {
+function SubmitButton({icon, text}: {icon: React.ReactNode, text: string}) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" className="bg-accent text-accent-foreground hover:bg-accent/90" disabled={pending}>
+    <Button type="submit" className="bg-accent text-accent-foreground hover:bg-accent/90 self-end" disabled={pending}>
       {pending ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -189,8 +263,8 @@ function SubmitButton() {
         </>
       ) : (
         <>
-          <Send className="mr-2 h-4 w-4" />
-          Generate
+          {icon}
+          {text}
         </>
       )}
     </Button>
