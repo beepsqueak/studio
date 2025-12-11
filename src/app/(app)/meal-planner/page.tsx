@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState, useFormStatus } from 'react';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import * as React from 'react';
 import { initialFoodLog } from '@/lib/data';
 import type { FoodLogItem, Meal } from '@/lib/types';
