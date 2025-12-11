@@ -10,12 +10,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { PlusCircle, Bot, Send, BrainCircuit, Loader2 } from 'lucide-react';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { PlusCircle, Bot, Send, BrainCircuit, Loader2, Sparkles } from 'lucide-react';
 
 import { z } from 'zod';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { getAdjustedMealRecommendations } from '@/app/actions';
+import { getRecipe } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogClose, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -31,13 +31,13 @@ export default function MealPlannerPage() {
 
   const meals: Meal[] = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
 
-  const [formState, formAction] = useActionState(getAdjustedMealRecommendations, null);
+  const [formState, formAction] = useActionState(getRecipe, null);
   const { toast } = useToast();
   const [isAdvisorDialogOpen, setIsAdvisorDialogOpen] = React.useState(false);
   const formRef = React.useRef<HTMLFormElement>(null);
 
   React.useEffect(() => {
-    if (formState?.message === 'success' && formState?.recommendations) {
+    if (formState?.message === 'success' && formState?.recipe) {
       setIsAdvisorDialogOpen(true);
       formRef.current?.reset();
     } else if (formState?.message && formState.message !== 'success') {
@@ -60,62 +60,16 @@ export default function MealPlannerPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <Bot className="h-6 w-6 text-accent" />
-              <CardTitle>AI Meal Advisor</CardTitle>
+              <Sparkles className="h-6 w-6 text-accent" />
+              <CardTitle>AI Recipe Generator</CardTitle>
             </div>
-            <CardDescription>Get personalized meal recommendations from your AI assistant.</CardDescription>
+            <CardDescription>Enter an ingredient or dish name to get a custom recipe.</CardDescription>
           </CardHeader>
           <CardContent>
-            <form ref={formRef} action={formAction} className="space-y-4">
-              <input type="hidden" name="loggedFoodIntake" value={JSON.stringify(foodLog)} />
-              <div className="grid gap-4 md:grid-cols-3">
-                <div className="space-y-2">
-                  <Label htmlFor="mood">Current Mood</Label>
-                  <Select name="mood">
-                    <SelectTrigger id="mood">
-                      <SelectValue placeholder="How are you feeling?" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="happy">Happy</SelectItem>
-                      <SelectItem value="calm">Calm</SelectItem>
-                      <SelectItem value="okay">Okay</SelectItem>
-                      <SelectItem value="anxious">Anxious</SelectItem>
-                      <SelectItem value="sad">Sad</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="progressTowardsGoals">Progress Towards Goals</Label>
-                  <Select name="progressTowardsGoals">
-                    <SelectTrigger id="progressTowardsGoals">
-                      <SelectValue placeholder="How's your progress?" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Making great progress">Making great progress</SelectItem>
-                      <SelectItem value="Making some progress">Making some progress</SelectItem>
-                      <SelectItem value="Sticking to the plan">Sticking to the plan</SelectItem>
-                      <SelectItem value="Finding it challenging">Finding it challenging</SelectItem>
-                      <SelectItem value="Struggled a bit">Struggled a bit</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="overallCondition">Overall Condition</Label>
-                   <Select name="overallCondition">
-                    <SelectTrigger id="overallCondition">
-                      <SelectValue placeholder="How are you overall?" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Feeling energetic and positive">Feeling energetic and positive</SelectItem>
-                      <SelectItem value="Feeling good">Feeling good</SelectItem>
-                      <SelectItem value="A bit tired, but hopeful">A bit tired, but hopeful</SelectItem>
-                      <SelectItem value="Feeling stressed or overwhelmed">Feeling stressed or overwhelmed</SelectItem>
-                       <SelectItem value="Feeling unwell">Feeling unwell</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+            <form ref={formRef} action={formAction} className="flex items-end gap-2">
+              <div className="flex-grow space-y-2">
+                <Label htmlFor="query">Ingredient or Dish</Label>
+                <Input id="query" name="query" placeholder="e.g., 'Chicken and broccoli' or 'Lasagna'" />
               </div>
               <SubmitButton />
             </form>
@@ -146,7 +100,7 @@ export default function MealPlannerPage() {
             <CardDescription>What you&apos;ve nourished your body with today.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Tabs defaultValue="Breakfast" className="w-full" key={foodLog.length}>
+            <Tabs defaultValue="Breakfast" className="w-full">
               <TabsList className="grid w-full grid-cols-4">
                 {meals.map((meal) => (
                   <TabsTrigger key={meal} value={meal}>
@@ -193,33 +147,27 @@ export default function MealPlannerPage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-2xl font-headline">
               <BrainCircuit className="h-6 w-6 text-primary" />
-              Your AI Meal Recommendations
+              Your Generated Recipe
             </DialogTitle>
-            <DialogDescription>
-              Here are some personalized meal ideas from your AI assistant, designed to support you.
+             <DialogDescription>
+              Here is a personalized recipe from your AI assistant.
             </DialogDescription>
           </DialogHeader>
-          <ScrollArea className="max-h-[70vh] pr-6">
-            <Accordion type="single" collapsible className="w-full">
-              {formState?.recommendations?.map((rec, index) => (
-                <AccordionItem value={`item-${index}`} key={index}>
-                  <AccordionTrigger className="text-lg font-semibold hover:no-underline">{rec.mealName}</AccordionTrigger>
-                  <AccordionContent>
-                    <div className="space-y-4">
-                      <div className="relative w-full aspect-video rounded-md overflow-hidden">
-                        <Image src={rec.imageUrl} alt={rec.mealName} fill objectFit="cover" />
-                      </div>
-                      <p className="text-sm text-muted-foreground">{rec.description}</p>
-                      <div className="prose prose-sm max-w-none text-foreground prose-p:leading-relaxed">
-                        <h4 className="font-bold">Recipe:</h4>
-                        <div dangerouslySetInnerHTML={{ __html: rec.recipe.replace(/\n/g, '<br />') }} />
-                      </div>
+          {formState?.recipe && (
+            <ScrollArea className="max-h-[70vh] pr-6">
+                <div className="space-y-4">
+                    <h3 className="text-lg font-semibold">{formState.recipe.mealName}</h3>
+                    <div className="relative w-full aspect-video rounded-md overflow-hidden">
+                    <Image src={formState.recipe.imageUrl} alt={formState.recipe.mealName} fill objectFit="cover" />
                     </div>
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </ScrollArea>
+                    <p className="text-sm text-muted-foreground">{formState.recipe.description}</p>
+                    <div className="prose prose-sm max-w-none text-foreground prose-p:leading-relaxed">
+                    <h4 className="font-bold">Recipe:</h4>
+                    <div dangerouslySetInnerHTML={{ __html: formState.recipe.recipe }} />
+                    </div>
+                </div>
+            </ScrollArea>
+          )}
           <DialogClose asChild>
             <Button type="button" variant="outline" className="mt-4">
               Close
@@ -234,7 +182,7 @@ export default function MealPlannerPage() {
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={pending}>
+    <Button type="submit" className="bg-accent text-accent-foreground hover:bg-accent/90" disabled={pending}>
       {pending ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -243,7 +191,7 @@ function SubmitButton() {
       ) : (
         <>
           <Send className="mr-2 h-4 w-4" />
-          Get Recommendations
+          Generate
         </>
       )}
     </Button>
