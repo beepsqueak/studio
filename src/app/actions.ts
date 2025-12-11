@@ -78,7 +78,6 @@ export async function getAdjustedMealRecommendations(
     console.error(error);
     return {
       message: 'Failed to get recommendations. Please try again later.',
-      fields: parsed.data,
     };
   }
 }
