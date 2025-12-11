@@ -53,19 +53,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             {navItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href} legacyBehavior passHref>
+                <Link href={item.href}>
                   <SidebarMenuButton
-                    asChild
                     isActive={pathname.startsWith(item.href)}
                     tooltip={{
                       children: item.title,
                       className: 'bg-sidebar-accent text-sidebar-accent-foreground',
                     }}
                   >
-                    <a>
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </a>
+                    <item.icon />
+                    <span>{item.title}</span>
                   </SidebarMenuButton>
                 </Link>
               </SidebarMenuItem>
@@ -88,18 +85,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
           <SidebarMenu>
             <SidebarMenuItem>
-              <Link href="/" legacyBehavior passHref>
+              <Link href="/">
                 <SidebarMenuButton
-                  asChild
                   tooltip={{
                     children: 'Log Out',
                     className: 'bg-sidebar-accent text-sidebar-accent-foreground',
                   }}
                 >
-                  <a>
-                    <LogOut />
-                    <span>Log Out</span>
-                  </a>
+                  <LogOut />
+                  <span>Log Out</span>
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
