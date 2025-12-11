@@ -39,6 +39,7 @@ export default function MealPlannerPage() {
 
   const [formState, formAction] = useActionState(getAdjustedMealRecommendations, null);
   const { toast } = useToast();
+  const formRef = React.useRef<HTMLFormElement>(null);
 
   const form = useForm<FormSchemaType>({
     resolver: zodResolver(formSchema),
@@ -64,11 +65,14 @@ export default function MealPlannerPage() {
     }
   }, [formState, toast]);
 
+
   const handleFormAction = (formData: FormData) => {
     const loggedFoodIntake = foodLog.map((f) => f.name).join(', ');
-    formData.append('loggedFoodIntake', loggedFoodIntake);
-    formAction(formData);
+    const data = new FormData(formRef.current!);
+    data.append('loggedFoodIntake', loggedFoodIntake);
+    formAction(data);
   };
+
 
   return (
     <div className="grid gap-8 lg:grid-cols-3">
@@ -97,7 +101,7 @@ export default function MealPlannerPage() {
             <CardDescription>What you&apos;ve nourished your body with today.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Tabs defaultValue="Breakfast">
+            <Tabs key={React.useId()} defaultValue="Breakfast">
               <TabsList className="grid w-full grid-cols-4">
                 {meals.map((meal) => (
                   <TabsTrigger key={meal} value={meal}>
@@ -148,14 +152,14 @@ export default function MealPlannerPage() {
           </CardHeader>
           <CardContent>
             <Form {...form}>
-              <form action={handleFormAction} className="space-y-4">
+              <form ref={formRef} action={handleFormAction} className="space-y-4">
                  <FormField
                   control={form.control}
                   name="mood"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Current Mood</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} defaultValue={field.value} name={field.name}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="How are you feeling?" />
