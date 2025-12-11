@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { PlusCircle, Bot, Send, BrainCircuit, Loader2, Sparkles, NotebookText } from 'lucide-react';
+import { PlusCircle, Loader2, NotebookText, BrainCircuit } from 'lucide-react';
 
 import { z } from 'zod';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const totalCaloriesGoal = 2000;
 
@@ -33,6 +34,7 @@ export default function MealPlannerPage() {
   const { toast } = useToast();
   
   const [isMealPlanDialogOpen, setIsMealPlanDialogOpen] = React.useState(false);
+  const [savedMealPlans, setSavedMealPlans] = React.useState<string[]>([]);
   
   const mealPlanFormRef = React.useRef<HTMLFormElement>(null);
 
@@ -51,6 +53,17 @@ export default function MealPlannerPage() {
 
   const handleAddFood = (newItem: Omit<FoodLogItem, 'id'>) => {
     setFoodLog(prevLog => [...prevLog, { ...newItem, id: Date.now() }]);
+  };
+  
+  const handleSavePlan = () => {
+    if (mealPlanState?.mealPlan?.mealPlan) {
+      setSavedMealPlans(prev => [...prev, mealPlanState.mealPlan!.mealPlan]);
+      setIsMealPlanDialogOpen(false);
+      toast({
+        title: "Meal Plan Saved",
+        description: "Your new meal plan has been saved.",
+      });
+    }
   };
 
 
@@ -85,6 +98,30 @@ export default function MealPlannerPage() {
               </form>
             </CardContent>
           </Card>
+        
+        {savedMealPlans.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Saved Meal Plans</CardTitle>
+              <CardDescription>Review your previously generated meal plans.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Accordion type="single" collapsible className="w-full">
+                {savedMealPlans.map((plan, index) => (
+                  <AccordionItem key={index} value={`item-${index}`}>
+                    <AccordionTrigger>Meal Plan #{index + 1}</AccordionTrigger>
+                    <AccordionContent>
+                      <div
+                        className="prose prose-sm max-w-none text-foreground prose-p:leading-relaxed"
+                        dangerouslySetInnerHTML={{ __html: plan.replace(/\n/g, '<br />') }}
+                      />
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </CardContent>
+          </Card>
+        )}
 
         <Card>
           <CardHeader>
@@ -169,11 +206,16 @@ export default function MealPlannerPage() {
                 dangerouslySetInnerHTML={{ __html: mealPlanState.mealPlan.mealPlan.replace(/\n/g, '<br />') }} />
             </ScrollArea>
           )}
-          <DialogClose asChild>
-            <Button type="button" variant="outline" className="mt-4">
-              Close
-            </Button>
-          </DialogClose>
+          <DialogFooter>
+             <DialogClose asChild>
+                <Button type="button" variant="outline">
+                  Close
+                </Button>
+              </DialogClose>
+              <Button type="button" onClick={handleSavePlan}>
+                Save Plan
+              </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </>
