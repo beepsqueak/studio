@@ -3,3 +3,4 @@ config();
 
 import '@/ai/flows/generate-initial-meal-plan.ts';
 import '@/ai/flows/summarize-progress-for-nutritionist.ts';
+import '@/ai/flows/reframe-thought.ts';
