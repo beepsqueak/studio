@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "1",
+      "description": "A person practicing mindful eating.",
+      "imageUrl": "https://images.unsplash.com/photo-1607522154118-75801cf8f2e9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxtaW5kZnVsJTIwZWF0aW5nfGVufDB8fHx8MTc2NTQyODY4OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mindful eating"
+    },
+    {
+      "id": "2",
+      "description": "A collection of colorful, healthy foods.",
+      "imageUrl": "https://images.unsplash.com/photo-1556386734-4227a180d19e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxoZWFsdGh5JTIwZm9vZHxlbnwwfHx8fDE3NjUzMzA3OTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "healthy food"
+    },
+    {
+      "id": "3",
+      "description": "A person writing in a journal.",
+      "imageUrl": "https://images.unsplash.com/photo-1526280760714-f9e8b26f318f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxqb3VybmFsJTIwd3JpdGluZ3xlbnwwfHx8fDE3NjUzODczMjJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "journal writing"
+    },
+    {
+      "id": "4",
+      "description": "A group of people in a support circle.",
+      "imageUrl": "https://images.unsplash.com/photo-1656577796467-e049bfc98376?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzdXBwb3J0JTIwZ3JvdXB8ZW58MHx8fHwxNzY1MzE1NTcwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "support group"
+    },
+    {
+      "id": "5",
+      "description": "A serene landscape for relaxation.",
+      "imageUrl": "https://images.unsplash.com/photo-1705747894529-df18ecf5025e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzZXJlbmUlMjBsYW5kc2NhcGV8ZW58MHx8fHwxNzY1NDI4Njg4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "serene landscape"
+    },
+    {
+      "id": "6",
+      "description": "A person doing yoga to connect with their body.",
+      "imageUrl": "https://images.unsplash.com/photo-1599447332412-6bc6830c815a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHx5b2dhJTIwcG9zZXxlbnwwfHx8fDE3NjUzOTUzNjB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "yoga pose"
+    }
+  ]
 }
