@@ -43,7 +43,6 @@ export default function MealPlannerPage() {
 
   const [formState, formAction] = useActionState(getAdjustedMealRecommendations, null);
   const { toast } = useToast();
-  const advisorFormRef = React.useRef<HTMLFormElement>(null);
   const [isAdvisorDialogOpen, setIsAdvisorDialogOpen] = React.useState(false);
 
   const advisorForm = useForm<AdvisorFormSchemaType>({
@@ -59,7 +58,6 @@ export default function MealPlannerPage() {
     if (formState?.message === 'success' && formState?.recommendations) {
       setIsAdvisorDialogOpen(true);
       advisorForm.reset();
-      advisorFormRef.current?.reset();
     } else if (formState?.message && formState.message !== 'success') {
       toast({
         variant: 'destructive',
@@ -69,9 +67,15 @@ export default function MealPlannerPage() {
     }
   }, [formState, toast, advisorForm]);
 
-  const handleAdvisorFormAction = (formData: FormData) => {
+  const handleAdvisorSubmit = (values: AdvisorFormSchemaType) => {
+    const formData = new FormData();
     const loggedFoodIntake = foodLog.map((f) => f.name).join(', ');
+    
     formData.append('loggedFoodIntake', loggedFoodIntake);
+    formData.append('mood', values.mood);
+    formData.append('progressTowardsGoals', values.progressTowardsGoals);
+    formData.append('overallCondition', values.overallCondition);
+    
     formAction(formData);
   };
   
@@ -94,14 +98,7 @@ export default function MealPlannerPage() {
           <CardContent>
             <Form {...advisorForm}>
               <form
-                ref={advisorFormRef}
-                action={handleAdvisorFormAction}
-                onSubmit={evt => {
-                  evt.preventDefault();
-                  advisorForm.handleSubmit(() => {
-                    handleAdvisorFormAction(new FormData(evt.currentTarget));
-                  })(evt);
-                }}
+                onSubmit={advisorForm.handleSubmit(handleAdvisorSubmit)}
                 className="space-y-4"
               >
                 <div className="grid gap-4 md:grid-cols-3">
@@ -188,7 +185,7 @@ export default function MealPlannerPage() {
             <CardDescription>What you&apos;ve nourished your body with today.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Tabs defaultValue="Breakfast">
+            <Tabs defaultValue="Breakfast" key="food-log-tabs">
               <TabsList className="grid w-full grid-cols-4">
                 {meals.map((meal) => (
                   <TabsTrigger key={meal} value={meal}>
