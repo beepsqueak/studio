@@ -10,10 +10,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PlusCircle, Bot, Send, BrainCircuit, Loader2 } from 'lucide-react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+
 import { z } from 'zod';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -130,7 +129,7 @@ export default function MealPlannerPage() {
             <CardDescription>What you&apos;ve nourished your body with today.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Tabs defaultValue="Breakfast" className="w-full" key={foodLog.length}>
+            <Tabs defaultValue="Breakfast" className="w-full">
               <TabsList className="grid w-full grid-cols-4">
                 {meals.map((meal) => (
                   <TabsTrigger key={meal} value={meal}>
@@ -243,7 +242,6 @@ const addFoodFormSchema = z.object({
 
 type AddFoodFormSchemaType = z.infer<typeof addFoodFormSchema>;
 
-
 type AddFoodDialogProps = {
     children: React.ReactNode;
     meals: readonly Meal[];
@@ -252,19 +250,37 @@ type AddFoodDialogProps = {
 
 function AddFoodDialog({ children, meals, onAddFood }: AddFoodDialogProps) {
     const [isOpen, setIsOpen] = React.useState(false);
-    const form = useForm<AddFoodFormSchemaType>({
-        resolver: zodResolver(addFoodFormSchema),
-        defaultValues: {
-            name: '',
-            calories: 0,
-            meal: '',
-        },
+    const [formValues, setFormValues] = React.useState<AddFoodFormSchemaType>({
+      name: '',
+      calories: 0,
+      meal: '',
     });
-
-    const onSubmit = (values: AddFoodFormSchemaType) => {
-        onAddFood(values as Omit<FoodLogItem, 'id'>);
-        form.reset();
+    const [errors, setErrors] = React.useState<Partial<Record<keyof AddFoodFormSchemaType, string>>>({});
+  
+    const handleSubmit = (e: React.FormEvent) => {
+      e.preventDefault();
+      const result = addFoodFormSchema.safeParse(formValues);
+      if (result.success) {
+        onAddFood(result.data as Omit<FoodLogItem, 'id'>);
+        setFormValues({ name: '', calories: 0, meal: '' });
+        setErrors({});
         setIsOpen(false);
+      } else {
+        const newErrors: Partial<Record<keyof AddFoodFormSchemaType, string>> = {};
+        for (const issue of result.error.issues) {
+          newErrors[issue.path[0] as keyof AddFoodFormSchemaType] = issue.message;
+        }
+        setErrors(newErrors);
+      }
+    };
+  
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const { name, value } = e.target;
+      setFormValues(prev => ({ ...prev, [name]: name === 'calories' ? Number(value) : value }));
+    };
+  
+    const handleSelectChange = (value: string) => {
+      setFormValues(prev => ({ ...prev, meal: value }));
     };
 
     return (
@@ -275,21 +291,21 @@ function AddFoodDialog({ children, meals, onAddFood }: AddFoodDialogProps) {
                     <DialogTitle>Add a New Food Item</DialogTitle>
                     <DialogDescription>Log what you ate to keep track of your nutrition.</DialogDescription>
                 </DialogHeader>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="space-y-2">
-                        <Label htmlFor="food-name">Food Name</Label>
-                        <Input id="food-name" placeholder="e.g., Apple slices with peanut butter" {...form.register('name')} />
-                        {form.formState.errors.name && <p className="text-sm font-medium text-destructive">{form.formState.errors.name.message}</p>}
+                        <Label htmlFor="name">Food Name</Label>
+                        <Input id="name" name="name" placeholder="e.g., Apple slices with peanut butter" value={formValues.name} onChange={handleChange} />
+                        {errors.name && <p className="text-sm font-medium text-destructive">{errors.name}</p>}
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="calories">Calories (kcal)</Label>
-                        <Input id="calories" type="number" placeholder="e.g., 250" {...form.register('calories')} />
-                        {form.formState.errors.calories && <p className="text-sm font-medium text-destructive">{form.formState.errors.calories.message}</p>}
+                        <Input id="calories" name="calories" type="number" placeholder="e.g., 250" value={formValues.calories} onChange={handleChange} />
+                        {errors.calories && <p className="text-sm font-medium text-destructive">{errors.calories}</p>}
                     </div>
                      <div className="space-y-2">
-                        <Label htmlFor="meal-type">Meal</Label>
-                        <Select onValueChange={(value) => form.setValue('meal', value)} defaultValue={form.getValues('meal')}>
-                            <SelectTrigger id="meal-type">
+                        <Label htmlFor="meal">Meal</Label>
+                        <Select onValueChange={handleSelectChange} value={formValues.meal}>
+                            <SelectTrigger id="meal">
                                 <SelectValue placeholder="Select a meal" />
                             </SelectTrigger>
                             <SelectContent>
@@ -298,7 +314,7 @@ function AddFoodDialog({ children, meals, onAddFood }: AddFoodDialogProps) {
                                 ))}
                             </SelectContent>
                         </Select>
-                         {form.formState.errors.meal && <p className="text-sm font-medium text-destructive">{form.formState.errors.meal.message}</p>}
+                         {errors.meal && <p className="text-sm font-medium text-destructive">{errors.meal}</p>}
                     </div>
                     <DialogFooter>
                         <DialogClose asChild>

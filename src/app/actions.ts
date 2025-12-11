@@ -10,10 +10,10 @@ import { users } from '@/lib/data';
 import { z } from 'zod';
 
 const formSchema = z.object({
-  loggedFoodIntake: z.string().optional(),
-  mood: z.string().optional(),
-  progressTowardsGoals: z.string().optional(),
-  overallCondition: z.string().optional(),
+  loggedFoodIntake: z.string(),
+  mood: z.string(),
+  progressTowardsGoals: z.string(),
+  overallCondition: z.string(),
 });
 
 export type MealRecommendationWithImage = AdjustMealRecommendationsOutput['recommendations'][0] & {
