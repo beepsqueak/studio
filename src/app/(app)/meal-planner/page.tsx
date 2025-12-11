@@ -63,13 +63,12 @@ export default function MealPlannerPage() {
         });
     }
   }, [formState, toast]);
-  
-  const handleFormAction = (data: FormData) => {
-    const loggedFoodIntake = foodLog.map(f => f.name).join(', ');
-    data.append('loggedFoodIntake', loggedFoodIntake);
-    formAction(data);
-  };
 
+  const handleFormAction = (formData: FormData) => {
+    const loggedFoodIntake = foodLog.map((f) => f.name).join(', ');
+    formData.append('loggedFoodIntake', loggedFoodIntake);
+    formAction(formData);
+  };
 
   return (
     <div className="grid gap-8 lg:grid-cols-3">
