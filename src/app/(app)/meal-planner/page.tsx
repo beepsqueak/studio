@@ -12,7 +12,6 @@ import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PlusCircle, Bot, Send, BrainCircuit, Loader2 } from 'lucide-react';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -24,16 +23,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 const totalCaloriesGoal = 2000;
-
-const advisorFormSchema = z.object({
-  mood: z.string().min(1, 'Please select your current mood.'),
-  progressTowardsGoals: z.string().min(1, 'Please describe your progress.'),
-  overallCondition: z.string().min(1, 'Please describe your overall condition.'),
-});
-
-type AdvisorFormSchemaType = z.infer<typeof advisorFormSchema>;
 
 export default function MealPlannerPage() {
   const [foodLog, setFoodLog] = React.useState<FoodLogItem[]>(initialFoodLog);
@@ -46,19 +38,9 @@ export default function MealPlannerPage() {
   const [isAdvisorDialogOpen, setIsAdvisorDialogOpen] = React.useState(false);
   const formRef = React.useRef<HTMLFormElement>(null);
 
-  const advisorForm = useForm<AdvisorFormSchemaType>({
-    resolver: zodResolver(advisorFormSchema),
-    defaultValues: {
-      mood: '',
-      progressTowardsGoals: '',
-      overallCondition: '',
-    },
-  });
-
   React.useEffect(() => {
     if (formState?.message === 'success' && formState?.recommendations) {
       setIsAdvisorDialogOpen(true);
-      advisorForm.reset();
       formRef.current?.reset();
     } else if (formState?.message && formState.message !== 'success') {
       toast({
@@ -67,7 +49,7 @@ export default function MealPlannerPage() {
         description: formState.message,
       });
     }
-  }, [formState, toast, advisorForm]);
+  }, [formState, toast]);
   
   const handleAddFood = (newItem: Omit<FoodLogItem, 'id'>) => {
     setFoodLog(prevLog => [...prevLog, { ...newItem, id: Date.now() }]);
@@ -86,7 +68,6 @@ export default function MealPlannerPage() {
             <CardDescription>Get personalized meal recommendations from your AI assistant.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Form {...advisorForm}>
               <form
                 ref={formRef}
                 action={formAction}
@@ -94,62 +75,34 @@ export default function MealPlannerPage() {
               >
                 <input type="hidden" name="loggedFoodIntake" value={foodLog.map((f) => f.name).join(', ')} />
                 <div className="grid gap-4 md:grid-cols-3">
-                  <FormField
-                    control={advisorForm.control}
-                    name="mood"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Current Mood</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value} name={field.name}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="How are you feeling?" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="happy">Happy</SelectItem>
-                            <SelectItem value="calm">Calm</SelectItem>
-                            <SelectItem value="okay">Okay</SelectItem>
-                            <SelectItem value="anxious">Anxious</SelectItem>
-                            <SelectItem value="sad">Sad</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  <div className="space-y-2">
+                    <Label htmlFor="mood">Current Mood</Label>
+                    <Select name="mood">
+                      <SelectTrigger id="mood">
+                        <SelectValue placeholder="How are you feeling?" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="happy">Happy</SelectItem>
+                        <SelectItem value="calm">Calm</SelectItem>
+                        <SelectItem value="okay">Okay</SelectItem>
+                        <SelectItem value="anxious">Anxious</SelectItem>
+                        <SelectItem value="sad">Sad</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
 
-                  <FormField
-                    control={advisorForm.control}
-                    name="progressTowardsGoals"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Progress Towards Goals</FormLabel>
-                        <FormControl>
-                          <Textarea placeholder="e.g., I was able to eat without feeling guilty today." {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  <div className="space-y-2">
+                    <Label htmlFor="progressTowardsGoals">Progress Towards Goals</Label>
+                    <Textarea id="progressTowardsGoals" name="progressTowardsGoals" placeholder="e.g., I was able to eat without feeling guilty today." />
+                  </div>
 
-                  <FormField
-                    control={advisorForm.control}
-                    name="overallCondition"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Overall Condition</FormLabel>
-                        <FormControl>
-                          <Textarea placeholder="e.g., Feeling a bit tired, but hopeful." {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  <div className="space-y-2">
+                    <Label htmlFor="overallCondition">Overall Condition</Label>
+                    <Textarea id="overallCondition" name="overallCondition" placeholder="e.g., Feeling a bit tired, but hopeful." />
+                  </div>
                 </div>
                 <SubmitButton />
               </form>
-            </Form>
           </CardContent>
         </Card>
 
@@ -177,7 +130,7 @@ export default function MealPlannerPage() {
             <CardDescription>What you&apos;ve nourished your body with today.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Tabs defaultValue="Breakfast" className="w-full">
+            <Tabs defaultValue="Breakfast" className="w-full" key={foodLog.length}>
               <TabsList className="grid w-full grid-cols-4">
                 {meals.map((meal) => (
                   <TabsTrigger key={meal} value={meal}>
@@ -322,64 +275,38 @@ function AddFoodDialog({ children, meals, onAddFood }: AddFoodDialogProps) {
                     <DialogTitle>Add a New Food Item</DialogTitle>
                     <DialogDescription>Log what you ate to keep track of your nutrition.</DialogDescription>
                 </DialogHeader>
-                <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                        <FormField
-                            control={form.control}
-                            name="name"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Food Name</FormLabel>
-                                    <FormControl>
-                                        <Input placeholder="e.g., Apple slices with peanut butter" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="calories"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Calories (kcal)</FormLabel>
-                                    <FormControl>
-                                        <Input type="number" placeholder="e.g., 250" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="meal"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Meal</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                        <FormControl>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Select a meal" />
-                                            </SelectTrigger>
-                                        </FormControl>
-                                        <SelectContent>
-                                            {meals.map(meal => (
-                                                <SelectItem key={meal} value={meal}>{meal}</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <DialogFooter>
-                            <DialogClose asChild>
-                                <Button type="button" variant="outline">Cancel</Button>
-                            </DialogClose>
-                            <Button type="submit">Save Food</Button>
-                        </DialogFooter>
-                    </form>
-                </Form>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="food-name">Food Name</Label>
+                        <Input id="food-name" placeholder="e.g., Apple slices with peanut butter" {...form.register('name')} />
+                        {form.formState.errors.name && <p className="text-sm font-medium text-destructive">{form.formState.errors.name.message}</p>}
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="calories">Calories (kcal)</Label>
+                        <Input id="calories" type="number" placeholder="e.g., 250" {...form.register('calories')} />
+                        {form.formState.errors.calories && <p className="text-sm font-medium text-destructive">{form.formState.errors.calories.message}</p>}
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="meal-type">Meal</Label>
+                        <Select onValueChange={(value) => form.setValue('meal', value)} defaultValue={form.getValues('meal')}>
+                            <SelectTrigger id="meal-type">
+                                <SelectValue placeholder="Select a meal" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {meals.map(meal => (
+                                    <SelectItem key={meal} value={meal}>{meal}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                         {form.formState.errors.meal && <p className="text-sm font-medium text-destructive">{form.formState.errors.meal.message}</p>}
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button type="button" variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button type="submit">Save Food</Button>
+                    </DialogFooter>
+                </form>
             </DialogContent>
         </Dialog>
     );
